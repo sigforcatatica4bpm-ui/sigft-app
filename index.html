@@ -14,27 +14,49 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/sigft-app/sigft-icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./sigft-icon-192.png">
   <style>
-    html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#0c1019}
-    body{min-height:100vh;min-height:100dvh;font-family:Arial,sans-serif}
-    #sigftApp{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0c1019}
+    *{box-sizing:border-box}
+    html,body{width:100%;min-height:100%;margin:0;background:#0c1019;color:#fff;font-family:Arial,sans-serif}
+    body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,440px);padding:32px 24px;border:1px solid #31566d;border-radius:20px;background:#101c29;text-align:center;box-shadow:0 18px 55px #0008}
+    h1{margin:0 0 12px;font-size:1.5rem}
+    p{margin:0 0 22px;color:#c5d4df;line-height:1.5}
+    #launch{display:inline-block;padding:14px 24px;border:1px solid #ffd02f;border-radius:10px;background:#dca900;color:#10151d;font-weight:700;text-decoration:none}
+    #status{min-height:1.4em;margin:18px 0 0;font-size:.9rem;color:#c5d4df}
     #connectionNotice{position:fixed;bottom:0;left:0;right:0;margin:0;padding:12px;background:#573d15;color:white;text-align:center;z-index:2;font-size:14px}
     [hidden]{display:none!important}
   </style>
 </head>
 <body>
-  <iframe id="sigftApp" title="SIGFT 2.0" src="https://script.google.com/macros/s/AKfycbzWAbnjtfYFkokNOC4Cl38hU690WlXs_2RCYOpIAT_F8sCiKn9AExDbwGKWcloPPEPL/exec" allow="camera; microphone; clipboard-read; clipboard-write"></iframe>
+  <main>
+    <h1>SIGFT 2.0</h1>
+    <p id="status" role="status" aria-live="polite">Preparando acesso seguro…</p>
+    <a id="launch" href="https://script.google.com/macros/s/AKfycbzWAbnjtfYFkokNOC4Cl38hU690WlXs_2RCYOpIAT_F8sCiKn9AExDbwGKWcloPPEPL/exec" referrerpolicy="no-referrer">Abrir SIGFT</a>
+  </main>
   <p id="connectionNotice" role="status" hidden>Sem conexão. O SIGFT precisa de internet para consultar e salvar dados.</p>
   <script>
-    function updateConnectionNotice(){document.getElementById('connectionNotice').hidden=navigator.onLine;}
-    window.addEventListener('online',updateConnectionNotice);
-    window.addEventListener('offline',updateConnectionNotice);
-    updateConnectionNotice();
-    if('serviceWorker' in navigator){
-      // Não recarregar automaticamente: pode haver um rascunho em edição.
-      navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'})
-        .then(function(registration){return registration.update();})
-        .catch(function(error){console.error('Falha ao atualizar o aplicativo:',error);});
-    }
+    (function(){
+      var appUrl = document.getElementById('launch').href;
+      var status = document.getElementById('status');
+      var notice = document.getElementById('connectionNotice');
+      function updateConnection(){
+        var online = navigator.onLine;
+        notice.hidden = online;
+        if(!online) status.textContent = 'Conecte-se à internet para acessar o SIGFT.';
+        return online;
+      }
+      window.addEventListener('online', function(){ if(updateConnection()) status.textContent = 'Conexão restabelecida. Toque em “Abrir SIGFT”.'; });
+      window.addEventListener('offline', updateConnection);
+      if(updateConnection()){
+        status.textContent = 'Abrindo o SIGFT…';
+        // A autenticação Google precisa ser uma navegação de página inteira, fora de iframe.
+        window.location.replace(appUrl);
+      }
+      if('serviceWorker' in navigator){
+        navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'})
+          .then(function(registration){return registration.update();})
+          .catch(function(error){console.error('Falha ao atualizar o aplicativo:',error);});
+      }
+    })();
   </script>
 </body>
 </html>
