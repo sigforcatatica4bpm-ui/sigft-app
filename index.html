@@ -29,13 +29,12 @@
 <body>
   <main>
     <h1>SIGFT 2.0</h1>
-    <p id="status" role="status" aria-live="polite">Preparando acesso seguro…</p>
+    <p id="status" role="status" aria-live="polite">Toque em “Abrir SIGFT” para acessar o sistema.</p>
     <a id="launch" href="https://script.google.com/macros/s/AKfycbz9caPVu3HHYQOPtiVhVym-6A0GcSUJa5DAa3IY9uY4ns918MUFJgmaHUwow0jFTw4K/exec" referrerpolicy="no-referrer">Abrir SIGFT</a>
   </main>
   <p id="connectionNotice" role="status" hidden>Sem conexão. O SIGFT precisa de internet para consultar e salvar dados.</p>
   <script>
     (function(){
-      var appUrl = document.getElementById('launch').href;
       var status = document.getElementById('status');
       var notice = document.getElementById('connectionNotice');
       function updateConnection(){
@@ -46,11 +45,9 @@
       }
       window.addEventListener('online', function(){ if(updateConnection()) status.textContent = 'Conexão restabelecida. Toque em “Abrir SIGFT”.'; });
       window.addEventListener('offline', updateConnection);
-      if(updateConnection()){
-        status.textContent = 'Abrindo o SIGFT…';
-        // A autenticação Google precisa ser uma navegação de página inteira, fora de iframe.
-        window.location.replace(appUrl);
-      }
+      updateConnection();
+      // A abertura é iniciada pelo toque do usuário para evitar falhas de redirecionamento
+      // entre o PWA do GitHub Pages e o Apps Script em navegadores móveis.
       if('serviceWorker' in navigator){
         navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'})
           .then(function(registration){return registration.update();})
